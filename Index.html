@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Práctica – Factory Pattern & Bootstrap</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700&display=swap');
+
+        :root {
+            --bg: #1a0d16;
+            --surface: #261423;
+            --border: #402534;
+            --accent-a: #ff00c8;
+            /* Botón A – Toast  */
+            --accent-b: #f36bff;
+            /* Botón B – Alert  */
+            --text: #e2e4f0;
+            --muted: #946b8a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Sora', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        /* ── Fondo decorativo ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 40% at 20% 20%, rgba(0, 212, 255, .07) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 35% at 80% 80%, rgba(255, 107, 107, .07) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Card principal ── */
+        .card-practica {
+            position: relative;
+            z-index: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem 3rem;
+            max-width: 620px;
+            width: 100%;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+        }
+
+        /* ── Encabezado ── */
+        .tag {
+            display: inline-block;
+            font-family: 'Space Mono', monospace;
+            font-size: .7rem;
+            letter-spacing: .15em;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: .2rem .6rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: .9rem;
+        }
+
+        h1 span {
+            color: var(--accent-a);
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: .9rem;
+            margin-bottom: 2rem;
+        }
+
+        /* ── Separador ── */
+        hr.divider {
+            border-color: var(--border);
+            margin: 1.5rem 0;
+        }
+
+        /* ── Botones ── */
+        .btn-factory {
+            font-family: 'Space Mono', monospace;
+            font-size: .85rem;
+            font-weight: 700;
+            letter-spacing: .05em;
+            border: none;
+            border-radius: 10px;
+            padding: .75rem 1.6rem;
+            cursor: pointer;
+            transition: transform .15s, box-shadow .15s, opacity .15s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .6rem;
+        }
+
+        .btn-factory:hover {
+            transform: translateY(-2px);
+            opacity: .92;
+        }
+
+        .btn-factory:active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .btn-a {
+            background: linear-gradient(135deg, #00a8cc 0%, #00d4ff 100%);
+            color: #0d0f1a;
+            box-shadow: 0 6px 20px rgba(0, 212, 255, .3);
+        }
+
+        .btn-b {
+            background: linear-gradient(135deg, #cc3f3f 0%, #ff6b6b 100%);
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(255, 107, 107, .3);
+        }
+
+        /* ── Info del patrón ── */
+        .pattern-box {
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            margin-top: 1.8rem;
+        }
+
+        .pattern-box h2 {
+            font-size: .75rem;
+            font-family: 'Space Mono', monospace;
+            color: var(--muted);
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            margin-bottom: .8rem;
+        }
+
+        .code-line {
+            font-family: 'Space Mono', monospace;
+            font-size: .78rem;
+            color: #a8b0d8;
+            background: rgba(0, 0, 0, .3);
+            border-radius: 6px;
+            padding: .5rem .8rem;
+            margin-bottom: .4rem;
+        }
+
+        .code-line .kw {
+            color: #ff6b6b;
+        }
+
+        .code-line .fn {
+            color: #00d4ff;
+        }
+
+        .code-line .str {
+            color: #ffcc70;
+        }
+
+        /* ── Contenedor de Alerts ── */
+        #alert-container {
+            margin-top: 1.5rem;
+        }
+
+        /* ── Animación slideIn para Alert ── */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card-practica">
+
+
+        <div class="tag">Jennifer Estrada Avendano</div>
+        <h1>Mensajes <span>Factory</span></h1>
+
+        <div class="d-flex flex-column flex-sm-row gap-3">
+            <button class="btn-factory btn-a" onclick="mostrarMensaje('toast')">
+                🔔 Botón A — Toast
+            </button>
+            <button class="btn-factory btn-b" onclick="mostrarMensaje('alert')">
+                ⚠️ Botón B — Alert
+            </button>
+        </div>
+
+
+        <div id="alert-container"></div>
+
+        <hr class="divider" />
+
+
+        <div class="pattern-box">
+            <h2>Flujo del Factory</h2>
+            <div class="code-line">
+                <span class="kw">function</span> <span class="fn">mostrarMensaje</span>(tipo) {
+            </div>
+            <div class="code-line" style="padding-left:1.6rem;">
+                myMsg = myFactory.<span class="fn">getObjectInstance</span>(<span class="str">'toast'</span> | <span
+                    class="str">'alert'</span>)
+            </div>
+            <div class="code-line" style="padding-left:1.6rem;">
+                myMsg.<span class="fn">mostrar</span>(<span class="str">'Texto del mensaje...'</span>)
+            </div>
+            <div class="code-line">}</div>
+        </div>
+
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="ToastMensaje.js"></script>
+    <script src="AlertMensaje.js"></script>
+    <script src="MensajeFactory.js"></script>
+
+    <script>
+
+        const myFactory = new MensajeFactory();
+
+        function mostrarMensaje(tipo) {
+            const myMsg = myFactory.getObjectInstance(tipo);
+
+            if (tipo === 'toast') {
+                myMsg.mostrar('¡Toast generado por el Factory Pattern!', 'Botón A activo');
+            } else {
+                myMsg.mostrar('¡Alert generado por el Factory Pattern!', 'info');
+            }
+        }
+    </script>
+
+</body>
+
+</html>
